@@ -55,39 +55,40 @@ internal sealed class EventsQueueBackgroundService : BackgroundService
             return;
         }
 
-        _logger.LogInformation("Start processing event {TypeName}", eventEntity.EventTypeName);
+        _logger.LogInformation("Start processing event '{TypeName}' for {EntityId}", eventEntity.EventTypeName, eventEntity.EntityId);
         var handler = eventConsumers.FirstOrDefault(x => x.Type.Name == eventEntity.EventTypeName);
         if (handler is null)
         {
-            _logger.LogError("Handler not found for event type '{TypeName}'. Process event finished", eventEntity.EventTypeName);
+            _logger.LogError("Handler not found for event type '{TypeName}' for {EntityId}. Process event finished", eventEntity.EventTypeName, eventEntity.EntityId);
             return;
         }
 
         try
         {
             await handler.ExecuteAsync(eventEntity.Payload, ct);
-            _logger.LogInformation("Finish processing event '{TypeName}' successfully", eventEntity.EventTypeName);
+            _logger.LogInformation("Finish processing event '{TypeName}' for {EntityId} successfully", eventEntity.EventTypeName, eventEntity.EntityId);
 
             await eventRepository.UpdateStatusAsync(eventEntity, EventStatus.Processed, ct);
 
-            _logger.LogInformation("Finished processing event '{TypeName}' successfully", eventEntity.EventTypeName);
+            _logger.LogInformation("Finished processing event '{TypeName}' for {EntityId} successfully", eventEntity.EventTypeName, eventEntity.EntityId);
         }
         catch (Exception exception)
         {
             _logger.LogError(
                 exception,
-                "Process event '{TypeName}' by '{Name}' failed. Process event finished",
+                "Process event '{TypeName}' for {EntityId} by '{Name}' failed. Process event finished",
                 eventEntity.EventTypeName,
+                eventEntity.EntityId,
                 handler.Type);
         }
     }
 
-    private async Task<EventEntity?> ReadEventAsync(IEventRepository backgroundService, CancellationToken ct)
+    private async Task<OutboxEventEntity?> ReadEventAsync(IEventRepository backgroundService, CancellationToken ct)
     {
         try
         {
             _logger.LogInformation("Start reading event from DB");
-            var eventEntity = await backgroundService.GetEventEntityAsync(ct);
+            var eventEntity = await backgroundService.DequeueEventAsync(ct);
             if (eventEntity is not null)
             {
                 return eventEntity;

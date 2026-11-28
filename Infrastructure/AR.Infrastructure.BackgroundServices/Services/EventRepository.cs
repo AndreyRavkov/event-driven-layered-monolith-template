@@ -9,9 +9,9 @@ namespace AR.Infrastructure.BackgroundServices.Services;
 
 internal interface IEventRepository
 {
-    Task<EventEntity?> GetEventEntityAsync(CancellationToken ct);
+    Task<OutboxEventEntity?> DequeueEventAsync(CancellationToken ct);
 
-    Task UpdateStatusAsync(EventEntity entity, EventStatus status, CancellationToken ct);
+    Task UpdateStatusAsync(OutboxEventEntity entity, EventStatus status, CancellationToken ct);
 }
 
 internal sealed class EventRepository : IEventRepository
@@ -21,12 +21,17 @@ internal sealed class EventRepository : IEventRepository
     public EventRepository(DataBaseSettings dbSettings) =>
         _dbSettings = dbSettings;
 
-    public async Task<EventEntity?> GetEventEntityAsync(CancellationToken ct)
+    public async Task<OutboxEventEntity?> DequeueEventAsync(CancellationToken ct)
     {
-        const int maxAttempts = 10;
+        const int maxAttempts = 5;
         var lockedUntil = DateTime.UtcNow.AddMinutes(3);
         var nextAttemptOn = DateTime.UtcNow.AddMinutes(5);
         const string sql = """
+                           UPDATE outbox_messages
+                             SET status_id = 30 /* FAILED */
+                           WHERE status_id IN (0, 10) /* Pending, Processing */
+                                AND attempts >= @maxAttempts;
+
                            UPDATE outbox_messages
                              SET status_id = 10 /* Processing */
                                 ,locked_until = @lockedUntil
@@ -48,16 +53,6 @@ internal sealed class EventRepository : IEventRepository
                                ,entity_id AS EntityId
                                ,event_type_name AS EventTypeName
                                ,payload AS Payload
-                               ,occurred_on AS OccurredOn
-                               ,status_id AS StatusId
-                               ,attempts AS Attempts
-                               ,next_attempt_on AS NextAttemptOn
-                               ,lock_token AS LockToken
-                               ,locked_until AS LockedUntil
-                               ,last_error AS LastError
-                               ,correlation_id AS CorrelationId
-                               ,updated_on AS UpdatedOn
-                               ,active as Active
                            """;
         var parameters = new
         {
@@ -67,10 +62,10 @@ internal sealed class EventRepository : IEventRepository
         };
         await using var connection = new SqliteConnection(_dbSettings.MainDb);
         var command = new CommandDefinition(sql, parameters, cancellationToken: ct, commandType: CommandType.Text);
-        return await connection.QueryFirstOrDefaultAsync<EventEntity>(command);
+        return await connection.QueryFirstOrDefaultAsync<OutboxEventEntity>(command);
     }
 
-    public async Task UpdateStatusAsync(EventEntity entity, EventStatus status, CancellationToken ct)
+    public async Task UpdateStatusAsync(OutboxEventEntity entity, EventStatus status, CancellationToken ct)
     {
         const string sql = """
                                UPDATE outbox_messages
