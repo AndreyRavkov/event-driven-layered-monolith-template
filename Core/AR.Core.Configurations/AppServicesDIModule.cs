@@ -13,8 +13,8 @@ public static class AppServicesDIModule
     public static void Load(IServiceCollection services, string mainDb)
     {
         // load services
-        services.AddServicesFromAssemblyExt(typeof(Try).Assembly, AppServicePostfix);
-        services.AddServicesFromAssemblyExt(typeof(Try).Assembly, DomainServicePostfix);
+        services.AddScopedServicesFromAssemblyExt(typeof(Try).Assembly, AppServicePostfix);
+        services.AddScopedServicesFromAssemblyExt(typeof(Try).Assembly, DomainServicePostfix);
 
         LoadCustomDiServices(services);
 

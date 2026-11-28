@@ -20,13 +20,18 @@ internal static class Try
                 await eventDispatcher.DispatchPreEventsAsync(events);
             }
 
+            // to set entity state
             await unitOfWork.SaveChangesAsync();
-            await transaction.CommitAsync();
-            
+
+            // dispatch post events before commit, due outbox pattern usage
             if (eventDispatcher is not null && events.Any())
             {
                 await  eventDispatcher.DispatchPostEventsAsync(events);
             }
+
+            await unitOfWork.SaveChangesAsync();
+            await transaction.CommitAsync();
+
         }
         catch
         {
@@ -51,13 +56,17 @@ internal static class Try
                 await eventDispatcher.DispatchPreEventsAsync(events);
             }
 
+            // to set entity state
             await unitOfWork.SaveChangesAsync();
-            await transaction.CommitAsync();
 
+            // dispatch post events before commit, due outbox pattern usage
             if (eventDispatcher is not null && events.Any())
             {
                 await  eventDispatcher.DispatchPostEventsAsync(events);
             }
+
+            await unitOfWork.SaveChangesAsync();
+            await transaction.CommitAsync();
         }
         catch
         {
@@ -82,13 +91,17 @@ internal static class Try
                 await eventDispatcher.DispatchPreEventsAsync(events);
             }
 
+            // to set entity state
             await unitOfWork.SaveChangesAsync();
-            await transaction.CommitAsync();
 
+            // dispatch post events before commit, due outbox pattern usage
             if (eventDispatcher is not null && events.Any())
             {
                 await  eventDispatcher.DispatchPostEventsAsync(events);
             }
+
+            await unitOfWork.SaveChangesAsync();
+            await transaction.CommitAsync();
 
             return result;
         }

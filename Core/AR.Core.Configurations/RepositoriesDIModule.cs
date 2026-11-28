@@ -17,9 +17,9 @@ internal static class RepositoriesDIModule
     {
         LoadCustomDiServices(services);
 
-        services.AddServicesFromAssemblyExt(typeof(IRepository<>).Assembly, RepositoryPostfix);
-        services.AddServicesFromAssemblyExt(typeof(BaseHandler).Assembly, QueryHandlerPostfix);
-        services.AddServicesFromAssemblyExt(typeof(BaseHandler).Assembly, CommandHandlerPostfix);
+        services.AddScopedServicesFromAssemblyExt(typeof(IRepository<>).Assembly, RepositoryPostfix);
+        services.AddScopedServicesFromAssemblyExt(typeof(BaseHandler).Assembly, QueryHandlerPostfix);
+        services.AddScopedServicesFromAssemblyExt(typeof(BaseHandler).Assembly, CommandHandlerPostfix);
     }
 
     private static void LoadCustomDiServices(IServiceCollection services)

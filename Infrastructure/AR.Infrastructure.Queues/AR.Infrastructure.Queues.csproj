@@ -12,7 +12,7 @@
   </ItemGroup>
   
   <ItemGroup>
-    <ProjectReference Include="..\..\Core\AR.Core.Events\AR.Core.Events.csproj" />
+    <ProjectReference Include="..\..\Core\AR.Core.Events\AR.Core.Events.csproj" ExcludeAssets="compile" />
   </ItemGroup>
   
 </Project>

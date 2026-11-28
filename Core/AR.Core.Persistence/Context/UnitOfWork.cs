@@ -21,12 +21,12 @@ public interface IUnitOfWork
 internal sealed class UnitOfWork : IUnitOfWork
 {
     private readonly DbDomainContext _dbDomainContext;
-    private readonly IScopeQueue _scopeQueue;
+    private readonly IRequestScopeQueue _requestScopeQueue;
 
-    public UnitOfWork(DbDomainContext dbDomainContext, IScopeQueue scopeQueue)
+    public UnitOfWork(DbDomainContext dbDomainContext, IRequestScopeQueue requestScopeQueue)
     {
         _dbDomainContext = dbDomainContext;
-        _scopeQueue = scopeQueue;
+        _requestScopeQueue = requestScopeQueue;
     }
 
     public async Task<IDbContextTransaction> BeginTransactionAsync(IsolationLevel isolationLevel = IsolationLevel.ReadUncommitted)
@@ -42,11 +42,11 @@ internal sealed class UnitOfWork : IUnitOfWork
     public IReadOnlyList<BaseDomainEvent> GetDomainEvents()
     {
         var trackedEntities = _dbDomainContext
-                              .ChangeTracker
-                              .Entries<Entity>()
-                              .Select(entry => entry.Entity)
-                              .Where(x => x.DomainEvents.Any())
-                              .AsListExt();
+                                  .ChangeTracker
+                                  .Entries<Entity>()
+                                  .Select(entry => entry.Entity)
+                                  .Where(x => x.DomainEvents.Any())
+                                  .AsListExt();
 
         var domainEvents = trackedEntities.SelectMany(x => x.DomainEvents).AsListExt();
 
@@ -54,12 +54,14 @@ internal sealed class UnitOfWork : IUnitOfWork
         trackedEntities.ForEach(x => x.ClearDomainEvents());
 
         // add & clear events
-        domainEvents.AddRange(_scopeQueue.GetEvents());
+        domainEvents.AddRange(_requestScopeQueue.GetEvents());
 
         return domainEvents;
     }
 
-    public ValueTask AddEventAsync(BaseDomainEvent @event, CancellationToken ct = default) => AddEventAsync([@event], ct);
+    public ValueTask AddEventAsync(BaseDomainEvent @event, CancellationToken ct = default) =>
+        AddEventAsync([@event], ct);
 
-    public ValueTask AddEventAsync(IReadOnlyList<BaseDomainEvent> events, CancellationToken ct = default) => _scopeQueue.AddAsync(events, ct);
+    public ValueTask AddEventAsync(IReadOnlyList<BaseDomainEvent> events, CancellationToken ct = default) =>
+        _requestScopeQueue.AddAsync(events, ct);
 }

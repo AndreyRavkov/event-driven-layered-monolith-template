@@ -15,7 +15,7 @@ public class ApiServicesDIModule
         services.AddValidatorsFromAssemblyContaining<ApiServicesDIModule>();
 
         // load services
-        services.AddServicesFromAssemblyExt(typeof(ApiServicesDIModule).Assembly, Postfix);
+        services.AddScopedServicesFromAssemblyExt(typeof(ApiServicesDIModule).Assembly, Postfix);
 
         // load custom DI
         // LoadCustomDiServices(services);

@@ -16,7 +16,7 @@ internal sealed class ExecutionContextProvider : IExecutionContextProvider
 {
     private readonly IHttpContextAccessor _httpContextAccessor;
 
-    public ExecutionContextProvider(IHttpContextAccessor httpContextAccessor) => 
+    public ExecutionContextProvider(IHttpContextAccessor httpContextAccessor) =>
         _httpContextAccessor = httpContextAccessor ?? throw new ArgumentNullException(nameof(httpContextAccessor));
 
     public Guid UserId
@@ -33,7 +33,7 @@ internal sealed class ExecutionContextProvider : IExecutionContextProvider
                     return result;
                 }
             }
-            throw new ArgumentNullException(nameof(UserId));
+            return Guid.Empty;
         }
     }
 
@@ -50,7 +50,7 @@ internal sealed class ExecutionContextProvider : IExecutionContextProvider
         }
     }
 
-    public string ChangedSource => 
+    public string ChangedSource =>
         $"{_httpContextAccessor.HttpContext?.Request.Method}:{_httpContextAccessor.HttpContext?.Request.Scheme}://{_httpContextAccessor.HttpContext?.Request.Host}{_httpContextAccessor.HttpContext?.Request.Path}";
 
     public string? CorrelationId =>

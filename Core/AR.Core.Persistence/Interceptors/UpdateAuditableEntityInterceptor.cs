@@ -1,5 +1,6 @@
 using AR.Domain;
 using AR.Infrastructure.Providers;
+using AR.NetExt.Strings;
 using AR.NetExt.Utils.Collections;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -33,20 +34,23 @@ internal sealed class UpdateAuditableEntityInterceptor : SaveChangesInterceptor
 
         var entityEntries = context.ChangeTracker
                                    .Entries<AuditableEntity>()
-                                   .Where(x => x.State == EntityState.Added || x.State == EntityState.Modified)
+                                   .Where(x => x.State is EntityState.Added or EntityState.Modified)
                                    .AsReadOnlyListExt();
 
         if (entityEntries.Any())
         {
             using var scope = _serviceProvider.CreateScope();
-
             var executionContextProvider = scope.ServiceProvider.GetRequiredService<IExecutionContextProvider>();
 
             foreach (var entry in entityEntries)
             {
                 SetCurrentPropertyValue(entry, nameof(AuditableEntity.UpdatedOn), utcNow);
                 SetCurrentPropertyValue(entry, nameof(AuditableEntity.UpdatedBy), executionContextProvider.UserId);
-                SetCurrentPropertyValue(entry, nameof(AuditableEntity.ChangeSource), executionContextProvider.ChangedSource);
+                SetCurrentPropertyValue(entry,
+                                        nameof(AuditableEntity.ChangeSource),
+                                        executionContextProvider.CorrelationId.IsBlankExt()
+                                            ? executionContextProvider.ChangedSource
+                                            : $"{executionContextProvider.ChangedSource}|{executionContextProvider.CorrelationId}");
 
                 if (entry.State == EntityState.Added)
                 {

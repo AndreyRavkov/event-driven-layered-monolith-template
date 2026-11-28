@@ -9,6 +9,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Infrastructure\AR.Infrastructure.Json\AR.Infrastructure.Json.csproj" />
     <ProjectReference Include="..\..\Shared\AR.Shared\AR.Shared.csproj" ExcludeAssets="compile" />
     <ProjectReference Include="..\AR.Core.Events\AR.Core.Events.csproj" ExcludeAssets="compile" />
   </ItemGroup>

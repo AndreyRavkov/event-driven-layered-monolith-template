@@ -1,7 +1,10 @@
 using AR.Core.Events;
 using AR.Core.Events.Users;
+using AR.Core.Persistence.Repositories.Events;
 using AR.Core.Persistence.Repositories.Users;
-using AR.Infrastructure.Queues;
+using AR.Domain.Events;
+using AR.Infrastructure.Json;
+using AR.Infrastructure.Providers;
 using JetBrains.Annotations;
 
 namespace AR.Core.EventHandlers.Users;
@@ -10,23 +13,42 @@ namespace AR.Core.EventHandlers.Users;
 internal sealed class UserLoginEventHandler : IEventHandler
 {
     private readonly IUserRepository _userRepository;
-    private readonly IChannelQueue _channelQueue;
+    private readonly IOutboxMessageRepository _outboxMessageRepository;
+    private readonly IExecutionContextProvider _executionContextProvider;
 
-    public UserLoginEventHandler(IUserRepository userRepository, IChannelQueue channelQueue)
+    public UserLoginEventHandler(
+        IUserRepository userRepository,
+        IOutboxMessageRepository outboxMessageRepository,
+        IExecutionContextProvider executionContextProvider)
     {
         _userRepository = userRepository;
-        _channelQueue = channelQueue;
+        _outboxMessageRepository = outboxMessageRepository;
+        _executionContextProvider = executionContextProvider;
     }
 
     public Type EventType => typeof(UserLoginEvent);
 
     public async Task PreCommitHandlerAsync(BaseDomainEvent @event, CancellationToken ct = default)
     {
-        var users = await _userRepository.GetAsync();
         var obj = (UserLoginEvent)@event;
-        Console.WriteLine($"|In DB there are {users.Count} users. Processing event {obj.Type.Name}");
+        var users = await _userRepository.GetAsync();
+        Console.WriteLine($"In DB there are {users.Count} users. Processing event {obj.Type}");
     }
 
-    public ValueTask PostCommitHandlerAsync(BaseDomainEvent @event, CancellationToken ct = default) =>
-        _channelQueue.AddAsync(@event, ct);
+    public async Task PostCommitHandlerAsync(BaseDomainEvent @event, CancellationToken ct = default)
+    {
+        var obj = (UserLoginEvent)@event;
+        var entity = new OutboxMessageEntity()
+        {
+            Payload = JsonProvider.Serialize(obj),
+            Attempts = 0,
+            CorrelationId = _executionContextProvider.CorrelationId,
+            EntityId = obj.Id.ToString(),
+            EventTypeName = obj.Type.Name,
+            OccurredOn = obj.OccuredOn,
+            StatusId = EventStatus.Pending,
+            Active = true,
+        };
+        await _outboxMessageRepository.AddAsync(entity, ct);
+    }
 }

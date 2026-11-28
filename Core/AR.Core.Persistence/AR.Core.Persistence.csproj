@@ -8,7 +8,6 @@
 
   <ItemGroup>
     <PackageReference Include="ARNetExt.MayBe" />
-    <PackageReference Include="ARNetExt.Utils" />
     <PackageReference Include="Dapper" />
     <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <PackageReference Include="Microsoft.Data.SqlClient" />

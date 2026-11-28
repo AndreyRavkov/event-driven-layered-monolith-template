@@ -3,14 +3,14 @@ using AR.Core.Events;
 
 namespace AR.Infrastructure.Queues;
 
-public interface IScopeQueue
+public interface IRequestScopeQueue
 {
     IReadOnlyList<BaseDomainEvent> GetEvents();
     ValueTask AddAsync(BaseDomainEvent @event, CancellationToken ct = default);
     ValueTask AddAsync(IReadOnlyList<BaseDomainEvent> events, CancellationToken ct = default);
 }
 
-internal sealed class ScopeQueue : IScopeQueue
+internal sealed class RequestScopeQueue : IRequestScopeQueue
 {
     private readonly Channel<BaseDomainEvent> _eventQueue = Channel.CreateUnbounded<BaseDomainEvent>();
 

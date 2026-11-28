@@ -46,6 +46,6 @@ public class MeController : BaseApiV1Controller
 
         var token = await _accountApiService.CreateTokenAsync();
 
-        return Ok(token);
+        return Ok(new { token });
     }
 }

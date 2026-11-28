@@ -9,5 +9,5 @@ internal static class EventHandlersDIModule
     private const string EventHandlerPostfix = "EventHandler";
 
     public static void Load(IServiceCollection services) =>
-        services.AddServicesFromAssemblyExt(typeof(IEventHandler).Assembly, EventHandlerPostfix);
+        services.AddScopedServicesFromAssemblyExt(typeof(IEventHandler).Assembly, EventHandlerPostfix);
 }

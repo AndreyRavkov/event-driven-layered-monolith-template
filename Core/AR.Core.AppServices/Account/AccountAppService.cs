@@ -5,6 +5,7 @@ using AR.Core.Persistence.Repositories.Users;
 using AR.Infrastructure.Jwt;
 using AR.Infrastructure.Jwt.DTO;
 using AR.NetExt.Models.Exceptions;
+using JetBrains.Annotations;
 
 namespace AR.Core.AppServices.Account;
 
@@ -14,6 +15,7 @@ public interface IAccountAppService
     string RefreshToken(int userId, string userName);
 }
 
+[UsedImplicitly]
 internal sealed class AccountAppService : IAccountAppService
 {
     private readonly IEventDispatcher _eventDispatcher;
@@ -21,7 +23,10 @@ internal sealed class AccountAppService : IAccountAppService
     private readonly IJwtTokenProvider _jwtTokenProvider;
     private readonly IUserRepository _userRepository;
 
-    public AccountAppService(IEventDispatcher eventDispatcher, IUnitOfWork unitOfWork, IJwtTokenProvider jwtTokenProvider, IUserRepository userRepository)
+    public AccountAppService(IEventDispatcher eventDispatcher,
+                             IUnitOfWork unitOfWork,
+                             IJwtTokenProvider jwtTokenProvider,
+                             IUserRepository userRepository)
     {
         _eventDispatcher = eventDispatcher;
         _unitOfWork = unitOfWork;

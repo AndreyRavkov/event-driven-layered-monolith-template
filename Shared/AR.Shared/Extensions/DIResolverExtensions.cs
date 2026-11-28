@@ -6,7 +6,7 @@ namespace AR.Shared.Extensions;
 
 public static class DIResolverExtensions
 {
-    public static void AddServicesFromAssemblyExt(this IServiceCollection services, Assembly assembly, string postfix)
+    public static void AddScopedServicesFromAssemblyExt(this IServiceCollection services, Assembly assembly, string postfix)
     {
         var assemblyServices = assembly
                               .GetTypes()

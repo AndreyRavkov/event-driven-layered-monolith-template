@@ -5,8 +5,8 @@ namespace AR.Core.EventHandlers;
 public interface IEventHandler
 {
     Type EventType { get; }
-    
+
     Task PreCommitHandlerAsync(BaseDomainEvent @event, CancellationToken ct = default);
-    
-    ValueTask PostCommitHandlerAsync(BaseDomainEvent @event, CancellationToken ct = default);
+
+    Task PostCommitHandlerAsync(BaseDomainEvent @event, CancellationToken ct = default);
 }

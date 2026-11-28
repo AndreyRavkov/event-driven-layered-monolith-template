@@ -2,7 +2,6 @@
 
   <ItemGroup>
     <PackageReference Include="ARNetExt.Models" />
-    <PackageReference Include="ARNetExt.Utils" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
   </ItemGroup>
