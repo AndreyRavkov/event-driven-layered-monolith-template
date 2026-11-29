@@ -1,4 +1,3 @@
-using AR.Core.EventQueueConsumers;
 using AR.Core.Events;
 using AR.Infrastructure.BackgroundServices.Models;
 using AR.Infrastructure.BackgroundServices.Services;
@@ -25,11 +24,11 @@ internal sealed class EventsQueueBackgroundService : BackgroundService
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
         using var scope = _serviceScopeFactory.CreateScope();
-        var eventConsumers = scope.ServiceProvider.GetServices<IQueueConsumer>().AsReadOnlyListExt();
+        var eventConsumers = scope.ServiceProvider.GetServices<IIntegrationEventHandler>().AsReadOnlyListExt();
         var readBackgroundService = scope.ServiceProvider.GetRequiredService<IEventRepository>();
         if (!eventConsumers.Any())
         {
-            _logger.LogError($"{nameof(EventsQueueBackgroundService)} has no {nameof(IQueueConsumer)} implementations.");
+            _logger.LogError($"{nameof(EventsQueueBackgroundService)} has no {nameof(IIntegrationEventHandler)} implementations.");
             // stop background service
             return;
         }
@@ -46,7 +45,7 @@ internal sealed class EventsQueueBackgroundService : BackgroundService
     }
 
     private async Task ProcessEventsAsync(IEventRepository eventRepository,
-                                          IReadOnlyList<IQueueConsumer> eventConsumers,
+                                          IReadOnlyList<IIntegrationEventHandler> eventConsumers,
                                           CancellationToken ct)
     {
         var eventEntity = await ReadEventAsync(eventRepository, ct);

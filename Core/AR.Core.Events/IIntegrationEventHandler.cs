@@ -1,6 +1,6 @@
-namespace AR.Core.EventQueueConsumers;
+namespace AR.Core.Events;
 
-public interface IQueueConsumer
+public interface IIntegrationEventHandler
 {
     Type Type { get; }
 

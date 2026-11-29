@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Core\AR.Core.EventQueueConsumers\AR.Core.EventQueueConsumers.csproj" ExcludeAssets="compile" />
+    <ProjectReference Include="..\..\Core\AR.Core.EventHandlers\AR.Core.EventHandlers.csproj" ExcludeAssets="compile" />
     <ProjectReference Include="..\..\Core\AR.Core.Events\AR.Core.Events.csproj" ExcludeAssets="compile" />
     <ProjectReference Include="..\..\Shared\AR.Shared\AR.Shared.csproj" ExcludeAssets="compile" />
   </ItemGroup>

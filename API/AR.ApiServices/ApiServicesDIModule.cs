@@ -1,4 +1,4 @@
-using AR.Core.Configurations;
+using AR.Core.DI;
 using AR.Shared.Extensions;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;

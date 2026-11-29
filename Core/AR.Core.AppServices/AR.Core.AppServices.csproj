@@ -1,9 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
-      <_Parameter1>AR.Core.Configurations</_Parameter1>
-    </AssemblyAttribute>
+    <InternalsVisibleTo Include="AR.Core.DI" />
   </ItemGroup>
 
   <ItemGroup>

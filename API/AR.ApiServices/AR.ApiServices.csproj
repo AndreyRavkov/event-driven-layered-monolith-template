@@ -11,7 +11,7 @@
   
   <ItemGroup>
     <ProjectReference Include="..\..\Core\AR.Core.AppServices\AR.Core.AppServices.csproj" ExcludeAssets="compile" />
-    <ProjectReference Include="..\..\Core\AR.Core.Configurations\AR.Core.Configurations.csproj" ExcludeAssets="compile" />
+    <ProjectReference Include="..\..\Core\AR.Core.DI\AR.Core.DI.csproj" ExcludeAssets="compile" />
     <ProjectReference Include="..\..\Shared\AR.Shared\AR.Shared.csproj" ExcludeAssets="compile" />
   </ItemGroup>
 

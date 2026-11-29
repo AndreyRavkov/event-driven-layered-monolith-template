@@ -5,7 +5,7 @@ using AR.Core.Persistence.Repositories;
 using AR.Shared.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace AR.Core.Configurations;
+namespace AR.Core.DI;
 
 internal static class RepositoriesDIModule
 {
@@ -26,6 +26,7 @@ internal static class RepositoriesDIModule
     {
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IRequestEventBuffer, RequestEventBuffer>();
+        services.AddScoped<IEventDispatcher, EventDispatcher>();
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
         services.AddSingleton<UpdateAuditableEntityInterceptor>();
     }
