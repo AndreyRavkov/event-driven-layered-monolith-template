@@ -25,7 +25,8 @@ internal static class RepositoriesDIModule
     private static void LoadCustomDiServices(IServiceCollection services)
     {
         services.AddScoped<IUnitOfWork, UnitOfWork>();
-        services.AddSingleton<UpdateAuditableEntityInterceptor>();
+        services.AddScoped<IRequestEventBuffer, RequestEventBuffer>();
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+        services.AddSingleton<UpdateAuditableEntityInterceptor>();
     }
 }

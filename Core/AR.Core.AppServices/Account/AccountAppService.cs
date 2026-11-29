@@ -43,7 +43,7 @@ internal sealed class AccountAppService : IAccountAppService
                 throw new UnAuthorizationExceptionExt("User name or password are not valid.");
             }
 
-            await _unitOfWork.AddEventAsync(new UserLoginEvent());
+            _unitOfWork.AddEvent(new UserLoginEvent());
 
             var token = _jwtTokenProvider.Create(new JwtTokenDtoModel
             {

@@ -14,11 +14,11 @@ internal interface IEventRepository
     Task UpdateStatusAsync(OutboxEventEntity entity, EventStatus status, CancellationToken ct);
 }
 
-internal sealed class EventRepository : IEventRepository
+internal sealed class IntegrationEventRepository : IEventRepository
 {
     private readonly DataBaseSettings _dbSettings;
 
-    public EventRepository(DataBaseSettings dbSettings) =>
+    public IntegrationEventRepository(DataBaseSettings dbSettings) =>
         _dbSettings = dbSettings;
 
     public async Task<OutboxEventEntity?> DequeueEventAsync(CancellationToken ct)
@@ -79,7 +79,7 @@ internal sealed class EventRepository : IEventRepository
         {
             id = entity.Id,
             updatedOn = DateTime.UtcNow,
-            changeSource = $"{nameof(EventRepository)}.{nameof(UpdateStatusAsync)}",
+            changeSource = $"{nameof(IntegrationEventRepository)}.{nameof(UpdateStatusAsync)}",
             status,
         };
         var command = new CommandDefinition(sql, parameters, cancellationToken: ct, commandType: CommandType.Text);

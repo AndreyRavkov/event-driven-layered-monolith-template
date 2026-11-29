@@ -19,7 +19,6 @@
     <Project Path="Infrastructure/AR.Infrastructure.Json/AR.Infrastructure.Json.csproj" />
     <Project Path="Infrastructure/AR.Infrastructure.Jwt/AR.Infrastructure.Jwt.csproj" />
     <Project Path="Infrastructure/AR.Infrastructure.Providers/AR.Infrastructure.Providers.csproj" />
-    <Project Path="Infrastructure/AR.Infrastructure.Queues/AR.Infrastructure.Queues.csproj" />
   </Folder>
   <Folder Name="/Shared/">
     <Project Path="Shared/AR.Shared/AR.Shared.csproj" />

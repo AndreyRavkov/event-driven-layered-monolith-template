@@ -19,7 +19,6 @@
     <ProjectReference Include="..\..\Core\AR.Core.EventQueueConsumers\AR.Core.EventQueueConsumers.csproj" ExcludeAssets="compile" />
     <ProjectReference Include="..\..\Core\AR.Core.Events\AR.Core.Events.csproj" ExcludeAssets="compile" />
     <ProjectReference Include="..\..\Shared\AR.Shared\AR.Shared.csproj" ExcludeAssets="compile" />
-    <ProjectReference Include="..\AR.Infrastructure.Queues\AR.Infrastructure.Queues.csproj" ExcludeAssets="compile" />
   </ItemGroup>
 
 </Project>

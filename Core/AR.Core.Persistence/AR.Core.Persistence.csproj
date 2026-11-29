@@ -31,7 +31,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Infrastructure\AR.Infrastructure.Hosting\AR.Infrastructure.Hosting.csproj" ExcludeAssets="compile" />
     <ProjectReference Include="..\..\Infrastructure\AR.Infrastructure.Providers\AR.Infrastructure.Providers.csproj" ExcludeAssets="compile" />
-    <ProjectReference Include="..\..\Infrastructure\AR.Infrastructure.Queues\AR.Infrastructure.Queues.csproj" ExcludeAssets="compile" />
     <ProjectReference Include="..\AR.Core.Domain\AR.Core.Domain.csproj" ExcludeAssets="compile" />
     <ProjectReference Include="..\AR.Core.Events\AR.Core.Events.csproj" ExcludeAssets="compile" />
   </ItemGroup>

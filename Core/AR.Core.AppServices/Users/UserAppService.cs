@@ -32,7 +32,7 @@ internal sealed class UserAppService : IUserAppService
         {
             var users = await _userRepository.GetAsync();
 
-            await _unitOfWork.AddEventAsync([new UsersListEvent(), new UsersListEvent()]);
+            _unitOfWork.AddEvent([new UsersListEvent(), new UsersListEvent()]);
 
             return users.Select(s => (s.Id, s.Name)).AsReadOnlyListExt();
         }, _eventDispatcher);

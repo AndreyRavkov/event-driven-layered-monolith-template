@@ -9,7 +9,7 @@ public static class BackgroundServicesDIModule
     public static void Load(IServiceCollection services)
     {
         QueueConsumerDIModule.Load(services);
-        services.AddScoped<IEventRepository, EventRepository>();
+        services.AddScoped<IEventRepository, IntegrationEventRepository>();
 
         services.AddHostedService<EventsQueueBackgroundService>();
     }

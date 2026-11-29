@@ -8,7 +8,6 @@
   <ItemGroup>
     <ProjectReference Include="..\AR.Infrastructure.BackgroundServices\AR.Infrastructure.BackgroundServices.csproj" ExcludeAssets="compile" />
     <ProjectReference Include="..\AR.Infrastructure.Providers\AR.Infrastructure.Providers.csproj" ExcludeAssets="compile" />
-    <ProjectReference Include="..\AR.Infrastructure.Queues\AR.Infrastructure.Queues.csproj" ExcludeAssets="compile" />
   </ItemGroup>
   
 </Project>

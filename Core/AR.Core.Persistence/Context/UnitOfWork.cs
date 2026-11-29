@@ -1,7 +1,6 @@
 using System.Data;
 using AR.Core.Events;
 using AR.Domain;
-using AR.Infrastructure.Queues;
 using AR.NetExt.Utils.Collections;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -14,19 +13,19 @@ public interface IUnitOfWork
     Task SaveChangesAsync();
 
     IReadOnlyList<BaseDomainEvent> GetDomainEvents();
-    ValueTask AddEventAsync(BaseDomainEvent @event, CancellationToken ct = default);
-    ValueTask AddEventAsync(IReadOnlyList<BaseDomainEvent> events, CancellationToken ct = default);
+    void AddEvent(BaseDomainEvent @event);
+    void AddEvent(IReadOnlyList<BaseDomainEvent> events);
 }
 
 internal sealed class UnitOfWork : IUnitOfWork
 {
     private readonly DbDomainContext _dbDomainContext;
-    private readonly IRequestScopeQueue _requestScopeQueue;
+    private readonly IRequestEventBuffer _requestEventBuffer;
 
-    public UnitOfWork(DbDomainContext dbDomainContext, IRequestScopeQueue requestScopeQueue)
+    public UnitOfWork(DbDomainContext dbDomainContext, IRequestEventBuffer requestEventBuffer)
     {
         _dbDomainContext = dbDomainContext;
-        _requestScopeQueue = requestScopeQueue;
+        _requestEventBuffer = requestEventBuffer;
     }
 
     public async Task<IDbContextTransaction> BeginTransactionAsync(IsolationLevel isolationLevel = IsolationLevel.ReadUncommitted)
@@ -54,14 +53,14 @@ internal sealed class UnitOfWork : IUnitOfWork
         trackedEntities.ForEach(x => x.ClearDomainEvents());
 
         // add & clear events
-        domainEvents.AddRange(_requestScopeQueue.GetEvents());
+        domainEvents.AddRange(_requestEventBuffer.GetEvents());
 
         return domainEvents;
     }
 
-    public ValueTask AddEventAsync(BaseDomainEvent @event, CancellationToken ct = default) =>
-        AddEventAsync([@event], ct);
+    public void AddEvent(BaseDomainEvent @event) =>
+        AddEvent([@event]);
 
-    public ValueTask AddEventAsync(IReadOnlyList<BaseDomainEvent> events, CancellationToken ct = default) =>
-        _requestScopeQueue.AddAsync(events, ct);
+    public void AddEvent(IReadOnlyList<BaseDomainEvent> events) =>
+        _requestEventBuffer.Add(events);
 }
