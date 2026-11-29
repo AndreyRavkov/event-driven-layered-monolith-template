@@ -1,6 +1,4 @@
-using AR.Core.Events;
-
-namespace AR.Core.EventHandlers;
+namespace AR.Core.Events;
 
 public interface IEventHandler
 {

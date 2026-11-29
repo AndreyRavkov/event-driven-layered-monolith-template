@@ -15,15 +15,12 @@ public interface IUserAppService {
 internal sealed class UserAppService : IUserAppService
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IEventDispatcher _eventDispatcher;
     private readonly IUserRepository _userRepository;
 
     public UserAppService(IUnitOfWork unitOfWork,
-                          IEventDispatcher eventDispatcher,
                           IUserRepository userRepository)
     {
         _unitOfWork = unitOfWork;
-        _eventDispatcher = eventDispatcher;
         _userRepository = userRepository;
     }
 
@@ -35,5 +32,5 @@ internal sealed class UserAppService : IUserAppService
             _unitOfWork.AddEvent([new UsersListEvent(), new UsersListEvent()]);
 
             return users.Select(s => (s.Id, s.Name)).AsReadOnlyListExt();
-        }, _eventDispatcher);
+        });
 }

@@ -55,7 +55,7 @@ mappings, repositories, or event handlers from this skill.
      event is not tied to a specific tracked entity (e.g. `UserLoginEvent`).
   Both sources are picked up by `IUnitOfWork.GetDomainEvents()`; do not invent
   a third channel.
-- **`IEventDispatcher` is internal to this project.** It is resolved alongside
+- **`IEventDispatcher` lives in `AR.Core.Persistence.Context`.** It is resolved alongside
   the app service and passed into `Try.CommitAsync`. If the use case raises no
   events you may omit it, but injecting it costs nothing and matches the
   existing `AccountAppService` style — prefer including it when in doubt.
@@ -82,7 +82,7 @@ mappings, repositories, or event handlers from this skill.
 | Application service | `Core/AR.Core.AppServices/<Area>/<Name>AppService.cs` |
 | Domain service (rare) | `Core/AR.Core.AppServices/<Area>/<Name>DomainService.cs` |
 | Transactional wrapper | `Core/AR.Core.AppServices/Infrastructure/Try.cs` |
-| Event dispatcher | `Core/AR.Core.AppServices/Infrastructure/EventDispatcher.cs` |
+| Event dispatcher | `Core/AR.Core.Persistence/Context/EventDispatcher.cs` |
 
 `<Area>` mirrors the domain area the use case lives in (e.g. `Users`,
 `Account`). Reuse the existing folder; create a new one only when the area is
@@ -320,9 +320,9 @@ convention-based on assembly scan — no `AppServicesDIModule` edit is needed.
 
 ## Boundary notes
 
-- **`IEventDispatcher` is internal — keep it inside this project.** The
-  persistence skill explicitly does not import it; the API layer does not
-  see it. Do not expose it through a `public` interface.
+- **`IEventDispatcher` stays inside Core.** It is `public` only so app
+  services can use it from `AR.Core.Persistence`; the API layer must not
+  inject it.
 - **No HTTP or DTO concerns here.** App-service signatures take primitives,
   tuples, or domain types — never `BaseValidationModel<T>` request DTOs,
   `IActionResult`, `HttpContext`, etc. The `*ApiService` adapter in the API

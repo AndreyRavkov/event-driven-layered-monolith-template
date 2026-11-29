@@ -9,6 +9,8 @@ namespace AR.Core.Persistence.Context;
 
 public interface IUnitOfWork
 {
+    IEventDispatcher EventDispatcher { get; }
+
     Task<IDbContextTransaction> BeginTransactionAsync(IsolationLevel isolationLevel = IsolationLevel.ReadUncommitted);
     Task SaveChangesAsync();
 
@@ -22,11 +24,14 @@ internal sealed class UnitOfWork : IUnitOfWork
     private readonly DbDomainContext _dbDomainContext;
     private readonly IRequestEventBuffer _requestEventBuffer;
 
-    public UnitOfWork(DbDomainContext dbDomainContext, IRequestEventBuffer requestEventBuffer)
+    public UnitOfWork(DbDomainContext dbDomainContext, IRequestEventBuffer requestEventBuffer, IEventDispatcher eventDispatcher)
     {
         _dbDomainContext = dbDomainContext;
         _requestEventBuffer = requestEventBuffer;
+        EventDispatcher = eventDispatcher;
     }
+
+    public IEventDispatcher EventDispatcher { get; }
 
     public async Task<IDbContextTransaction> BeginTransactionAsync(IsolationLevel isolationLevel = IsolationLevel.ReadUncommitted)
     {

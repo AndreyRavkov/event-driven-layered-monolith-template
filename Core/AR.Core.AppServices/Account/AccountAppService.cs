@@ -18,17 +18,14 @@ public interface IAccountAppService
 [UsedImplicitly]
 internal sealed class AccountAppService : IAccountAppService
 {
-    private readonly IEventDispatcher _eventDispatcher;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IJwtTokenProvider _jwtTokenProvider;
     private readonly IUserRepository _userRepository;
 
-    public AccountAppService(IEventDispatcher eventDispatcher,
-                             IUnitOfWork unitOfWork,
+    public AccountAppService(IUnitOfWork unitOfWork,
                              IJwtTokenProvider jwtTokenProvider,
                              IUserRepository userRepository)
     {
-        _eventDispatcher = eventDispatcher;
         _unitOfWork = unitOfWork;
         _jwtTokenProvider = jwtTokenProvider;
         _userRepository = userRepository;
@@ -51,7 +48,7 @@ internal sealed class AccountAppService : IAccountAppService
                 UserName = users[0].Name,
             });
             return token;
-        }, _eventDispatcher);
+        });
 
     public string RefreshToken(int userId, string userName)
     {

@@ -1,4 +1,4 @@
-using AR.Core.EventHandlers;
+using AR.Core.EventHandlers.Users;
 using AR.Shared.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -9,5 +9,5 @@ internal static class EventHandlersDIModule
     private const string EventHandlerPostfix = "EventHandler";
 
     public static void Load(IServiceCollection services) =>
-        services.AddScopedServicesFromAssemblyExt(typeof(IEventHandler).Assembly, EventHandlerPostfix);
+        services.AddScopedServicesFromAssemblyExt(typeof(UserLoginEventHandler).Assembly, EventHandlerPostfix);
 }
