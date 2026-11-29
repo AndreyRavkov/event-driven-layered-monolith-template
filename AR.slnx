@@ -6,12 +6,10 @@
   <Folder Name="/Core/">
     <Project Path="Core/AR.Core.AppServices/AR.Core.AppServices.csproj" />
     <Project Path="Core/AR.Core.Domain/AR.Core.Domain.csproj" />
-    <Project Path="Core/AR.Core.Persistence/AR.Core.Persistence.csproj" />
-    <Project Path="Core\AR.Core.DI\AR.Core.DI.csproj" />
-  </Folder>
-  <Folder Name="/Core/Events/">
     <Project Path="Core/AR.Core.EventHandlers/AR.Core.EventHandlers.csproj" />
     <Project Path="Core/AR.Core.Events/AR.Core.Events.csproj" />
+    <Project Path="Core/AR.Core.Persistence/AR.Core.Persistence.csproj" />
+    <Project Path="Core\AR.Core.DI\AR.Core.DI.csproj" />
   </Folder>
   <Folder Name="/Infrastructure/">
     <Project Path="Infrastructure/AR.Infrastructure.BackgroundServices/AR.Infrastructure.BackgroundServices.csproj" />
