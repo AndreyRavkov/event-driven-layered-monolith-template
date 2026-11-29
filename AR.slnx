@@ -22,6 +22,9 @@
   <Folder Name="/Shared/">
     <Project Path="Shared/AR.Shared/AR.Shared.csproj" />
   </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/AR.ArchTests/AR.ArchTests.csproj" />
+  </Folder>
   <Folder Name="/_solution_items/">
     <File Path=".dockerignore" />
     <File Path=".editorconfig" />
