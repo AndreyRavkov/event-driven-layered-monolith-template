@@ -5,7 +5,7 @@ using AR.Core.Persistence.Repositories;
 using AR.Shared.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace AR.Core.Configurations;
+namespace AR.Core.DI;
 
 internal static class RepositoriesDIModule
 {
@@ -17,15 +17,17 @@ internal static class RepositoriesDIModule
     {
         LoadCustomDiServices(services);
 
-        services.AddServicesFromAssemblyExt(typeof(IRepository<>).Assembly, RepositoryPostfix);
-        services.AddServicesFromAssemblyExt(typeof(BaseHandler).Assembly, QueryHandlerPostfix);
-        services.AddServicesFromAssemblyExt(typeof(BaseHandler).Assembly, CommandHandlerPostfix);
+        services.AddScopedServicesFromAssemblyExt(typeof(IRepository<>).Assembly, RepositoryPostfix);
+        services.AddScopedServicesFromAssemblyExt(typeof(BaseHandler).Assembly, QueryHandlerPostfix);
+        services.AddScopedServicesFromAssemblyExt(typeof(BaseHandler).Assembly, CommandHandlerPostfix);
     }
 
     private static void LoadCustomDiServices(IServiceCollection services)
     {
         services.AddScoped<IUnitOfWork, UnitOfWork>();
-        services.AddSingleton<UpdateAuditableEntityInterceptor>();
+        services.AddScoped<IRequestEventBuffer, RequestEventBuffer>();
+        services.AddScoped<IEventDispatcher, EventDispatcher>();
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+        services.AddSingleton<UpdateAuditableEntityInterceptor>();
     }
 }

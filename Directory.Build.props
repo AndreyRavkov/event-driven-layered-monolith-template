@@ -21,5 +21,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" PrivateAssets="all" />
     <PackageReference Include="JetBrains.Annotations" />
+    <PackageReference Include="ARNetExt.Strings" />
+    <PackageReference Include="ARNetExt.Utils" />
   </ItemGroup>
 </Project>

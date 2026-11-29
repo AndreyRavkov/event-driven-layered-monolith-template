@@ -1,7 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <PackageReference Include="ARNetExt.Utils" />
     <PackageReference Include="FluentValidation" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
@@ -12,7 +11,7 @@
   
   <ItemGroup>
     <ProjectReference Include="..\..\Core\AR.Core.AppServices\AR.Core.AppServices.csproj" ExcludeAssets="compile" />
-    <ProjectReference Include="..\..\Core\AR.Core.Configurations\AR.Core.Configurations.csproj" ExcludeAssets="compile" />
+    <ProjectReference Include="..\..\Core\AR.Core.DI\AR.Core.DI.csproj" ExcludeAssets="compile" />
     <ProjectReference Include="..\..\Shared\AR.Shared\AR.Shared.csproj" ExcludeAssets="compile" />
   </ItemGroup>
 

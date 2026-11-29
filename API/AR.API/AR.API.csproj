@@ -2,8 +2,6 @@
   
   <ItemGroup>
     <PackageReference Include="ARNetExt.Models" />
-    <PackageReference Include="ARNetExt.Strings" />
-    <PackageReference Include="ARNetExt.Utils" />
     <PackageReference Include="Asp.Versioning.Abstractions" />
     <PackageReference Include="Asp.Versioning.Http" />
     <PackageReference Include="Asp.Versioning.Mvc" />

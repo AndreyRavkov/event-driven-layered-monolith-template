@@ -3,7 +3,7 @@ using AR.Core.Persistence.Context;
 using AR.Shared.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace AR.Core.Configurations;
+namespace AR.Core.DI;
 
 public static class AppServicesDIModule
 {
@@ -13,16 +13,11 @@ public static class AppServicesDIModule
     public static void Load(IServiceCollection services, string mainDb)
     {
         // load services
-        services.AddServicesFromAssemblyExt(typeof(Try).Assembly, AppServicePostfix);
-        services.AddServicesFromAssemblyExt(typeof(Try).Assembly, DomainServicePostfix);
-
-        LoadCustomDiServices(services);
+        services.AddScopedServicesFromAssemblyExt(typeof(Try).Assembly, AppServicePostfix);
+        services.AddScopedServicesFromAssemblyExt(typeof(Try).Assembly, DomainServicePostfix);
 
         DbContextConfiguration.LoadDbContext(services, mainDb);
         RepositoriesDIModule.Load(services);
         EventHandlersDIModule.Load(services);
     }
-
-    private static void LoadCustomDiServices(IServiceCollection services) =>
-        services.AddScoped<IEventDispatcher, EventDispatcher>();
 }

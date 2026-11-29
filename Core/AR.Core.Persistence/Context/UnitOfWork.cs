@@ -1,7 +1,6 @@
 using System.Data;
 using AR.Core.Events;
 using AR.Domain;
-using AR.Infrastructure.Queues;
 using AR.NetExt.Utils.Collections;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -10,24 +9,29 @@ namespace AR.Core.Persistence.Context;
 
 public interface IUnitOfWork
 {
+    IEventDispatcher EventDispatcher { get; }
+
     Task<IDbContextTransaction> BeginTransactionAsync(IsolationLevel isolationLevel = IsolationLevel.ReadUncommitted);
     Task SaveChangesAsync();
 
     IReadOnlyList<BaseDomainEvent> GetDomainEvents();
-    ValueTask AddEventAsync(BaseDomainEvent @event, CancellationToken ct = default);
-    ValueTask AddEventAsync(IReadOnlyList<BaseDomainEvent> events, CancellationToken ct = default);
+    void AddEvent(BaseDomainEvent @event);
+    void AddEvent(IReadOnlyList<BaseDomainEvent> events);
 }
 
 internal sealed class UnitOfWork : IUnitOfWork
 {
     private readonly DbDomainContext _dbDomainContext;
-    private readonly IScopeQueue _scopeQueue;
+    private readonly IRequestEventBuffer _requestEventBuffer;
 
-    public UnitOfWork(DbDomainContext dbDomainContext, IScopeQueue scopeQueue)
+    public UnitOfWork(DbDomainContext dbDomainContext, IRequestEventBuffer requestEventBuffer, IEventDispatcher eventDispatcher)
     {
         _dbDomainContext = dbDomainContext;
-        _scopeQueue = scopeQueue;
+        _requestEventBuffer = requestEventBuffer;
+        EventDispatcher = eventDispatcher;
     }
+
+    public IEventDispatcher EventDispatcher { get; }
 
     public async Task<IDbContextTransaction> BeginTransactionAsync(IsolationLevel isolationLevel = IsolationLevel.ReadUncommitted)
     {
@@ -42,11 +46,11 @@ internal sealed class UnitOfWork : IUnitOfWork
     public IReadOnlyList<BaseDomainEvent> GetDomainEvents()
     {
         var trackedEntities = _dbDomainContext
-                              .ChangeTracker
-                              .Entries<Entity>()
-                              .Select(entry => entry.Entity)
-                              .Where(x => x.DomainEvents.Any())
-                              .AsListExt();
+                                  .ChangeTracker
+                                  .Entries<Entity>()
+                                  .Select(entry => entry.Entity)
+                                  .Where(x => x.DomainEvents.Any())
+                                  .AsListExt();
 
         var domainEvents = trackedEntities.SelectMany(x => x.DomainEvents).AsListExt();
 
@@ -54,12 +58,14 @@ internal sealed class UnitOfWork : IUnitOfWork
         trackedEntities.ForEach(x => x.ClearDomainEvents());
 
         // add & clear events
-        domainEvents.AddRange(_scopeQueue.GetEvents());
+        domainEvents.AddRange(_requestEventBuffer.GetEvents());
 
         return domainEvents;
     }
 
-    public ValueTask AddEventAsync(BaseDomainEvent @event, CancellationToken ct = default) => AddEventAsync([@event], ct);
+    public void AddEvent(BaseDomainEvent @event) =>
+        AddEvent([@event]);
 
-    public ValueTask AddEventAsync(IReadOnlyList<BaseDomainEvent> events, CancellationToken ct = default) => _scopeQueue.AddAsync(events, ct);
+    public void AddEvent(IReadOnlyList<BaseDomainEvent> events) =>
+        _requestEventBuffer.Add(events);
 }

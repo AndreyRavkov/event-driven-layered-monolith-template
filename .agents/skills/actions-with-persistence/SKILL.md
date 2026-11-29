@@ -34,7 +34,7 @@ controllers from this skill.
   wrap it to expose a small, intention-revealing API to app services.
 - **Unit of Work** (`IUnitOfWork`) owns the transaction lifetime, the
   `SaveChangesAsync` call, and the **domain-event collection** that
-  `IEventDispatcher` (in `AR.Core.AppServices.Infrastructure`) drains around
+  `IEventDispatcher` (in `AR.Core.Persistence.Context`) drains around
   the commit. Repositories never save or commit on their own — the app
   service does that via `Try.CommitAsync(...)`.
 - **CQRS-lite read/write split via Dapper** lives alongside EF: for hot reads
@@ -271,11 +271,13 @@ collection on.
 ## Domain events (boundary note)
 
 `IUnitOfWork.GetDomainEvents()` and `AddEventAsync(...)` are the contract this
-project exposes to the app-service layer; the actual **dispatch** is in
-`AR.Core.AppServices.Infrastructure.EventDispatcher` and the
-`Try.CommitAsync` helper. **Do not** call `IEventDispatcher` from this
-project, do not add event-handling code here, and do not import
-`AR.Core.EventHandlers`. Defining new event types belongs in the events skill.
+project exposes to the app-service layer. `IEventDispatcher` /
+`EventDispatcher` live in `Context/` next to `UnitOfWork` and resolve handlers
+through `IEventHandler` (defined in `AR.Core.Events`); the dispatch is driven
+by the app service's `Try.CommitAsync` helper. **Do not** call
+`IEventDispatcher` from repositories or handlers, and do not import
+`AR.Core.EventHandlers` (it references this project, so that would be a
+circular reference). Defining new event types belongs in the events skill.
 
 ## Checklist before finishing
 

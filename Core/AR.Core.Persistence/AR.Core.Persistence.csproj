@@ -1,14 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
-      <_Parameter1>AR.Core.Configurations</_Parameter1>
-    </AssemblyAttribute>
+    <InternalsVisibleTo Include="AR.Core.DI" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="ARNetExt.MayBe" />
-    <PackageReference Include="ARNetExt.Utils" />
     <PackageReference Include="Dapper" />
     <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <PackageReference Include="Microsoft.Data.SqlClient" />
@@ -32,7 +29,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Infrastructure\AR.Infrastructure.Hosting\AR.Infrastructure.Hosting.csproj" ExcludeAssets="compile" />
     <ProjectReference Include="..\..\Infrastructure\AR.Infrastructure.Providers\AR.Infrastructure.Providers.csproj" ExcludeAssets="compile" />
-    <ProjectReference Include="..\..\Infrastructure\AR.Infrastructure.Queues\AR.Infrastructure.Queues.csproj" ExcludeAssets="compile" />
     <ProjectReference Include="..\AR.Core.Domain\AR.Core.Domain.csproj" ExcludeAssets="compile" />
     <ProjectReference Include="..\AR.Core.Events\AR.Core.Events.csproj" ExcludeAssets="compile" />
   </ItemGroup>

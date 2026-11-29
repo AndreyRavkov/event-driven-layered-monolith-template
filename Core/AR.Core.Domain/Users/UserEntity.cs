@@ -1,10 +1,10 @@
-using System.Diagnostics.CodeAnalysis;
+using JetBrains.Annotations;
 
 namespace AR.Domain.Users;
 
-[SuppressMessage("ReSharper", "PropertyCanBeMadeInitOnly.Global")]
+[UsedImplicitly]
 public class UserEntity : AuditableEntity
 {
-    public int Id { get; set; }
-    public required string Name { get; set; }
+    public int Id { get; init; }
+    public required string Name { get; init; }
 }

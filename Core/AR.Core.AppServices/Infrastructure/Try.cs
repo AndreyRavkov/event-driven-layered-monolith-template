@@ -4,9 +4,7 @@ namespace AR.Core.AppServices.Infrastructure;
 
 internal static class Try
 {
-    internal static async Task CommitAsync(this IUnitOfWork unitOfWork,
-                                           Action action,
-                                           IEventDispatcher? eventDispatcher = null)
+    internal static async Task CommitAsync(this IUnitOfWork unitOfWork, Action action)
     {
         await using var transaction = await unitOfWork.BeginTransactionAsync();
 
@@ -15,18 +13,23 @@ internal static class Try
             action();
 
             var events = unitOfWork.GetDomainEvents();
-            if (eventDispatcher is not null && events.Any())
+            if (events.Any())
             {
-                await eventDispatcher.DispatchPreEventsAsync(events);
+                await unitOfWork.EventDispatcher.DispatchPreEventsAsync(events);
+            }
+
+            // to set entity state
+            await unitOfWork.SaveChangesAsync();
+
+            // dispatch post events before commit, due outbox pattern usage
+            if (events.Any())
+            {
+                await unitOfWork.EventDispatcher.DispatchPostEventsAsync(events);
             }
 
             await unitOfWork.SaveChangesAsync();
             await transaction.CommitAsync();
-            
-            if (eventDispatcher is not null && events.Any())
-            {
-                await  eventDispatcher.DispatchPostEventsAsync(events);
-            }
+
         }
         catch
         {
@@ -35,9 +38,7 @@ internal static class Try
         }
     }
 
-    internal static async Task CommitAsync(this IUnitOfWork unitOfWork,
-                                           Func<Task> action,
-                                           IEventDispatcher? eventDispatcher = null)
+    internal static async Task CommitAsync(this IUnitOfWork unitOfWork, Func<Task> action)
     {
         await using var transaction = await unitOfWork.BeginTransactionAsync();
 
@@ -46,18 +47,22 @@ internal static class Try
             await action();
 
             var events = unitOfWork.GetDomainEvents();
-            if (eventDispatcher is not null && events.Any())
+            if (events.Any())
             {
-                await eventDispatcher.DispatchPreEventsAsync(events);
+                await unitOfWork.EventDispatcher.DispatchPreEventsAsync(events);
+            }
+
+            // to set entity state
+            await unitOfWork.SaveChangesAsync();
+
+            // dispatch post events before commit, due outbox pattern usage
+            if (events.Any())
+            {
+                await unitOfWork.EventDispatcher.DispatchPostEventsAsync(events);
             }
 
             await unitOfWork.SaveChangesAsync();
             await transaction.CommitAsync();
-
-            if (eventDispatcher is not null && events.Any())
-            {
-                await  eventDispatcher.DispatchPostEventsAsync(events);
-            }
         }
         catch
         {
@@ -66,9 +71,7 @@ internal static class Try
         }
     }
 
-    internal static async Task<T> CommitAsync<T>(this IUnitOfWork unitOfWork,
-                                                 Func<Task<T>> action,
-                                                 IEventDispatcher? eventDispatcher = null)
+    internal static async Task<T> CommitAsync<T>(this IUnitOfWork unitOfWork, Func<Task<T>> action)
     {
         await using var transaction = await unitOfWork.BeginTransactionAsync();
 
@@ -77,18 +80,22 @@ internal static class Try
             var result = await action();
 
             var events = unitOfWork.GetDomainEvents();
-            if (eventDispatcher is not null && events.Any())
+            if (events.Any())
             {
-                await eventDispatcher.DispatchPreEventsAsync(events);
+                await unitOfWork.EventDispatcher.DispatchPreEventsAsync(events);
+            }
+
+            // to set entity state
+            await unitOfWork.SaveChangesAsync();
+
+            // dispatch post events before commit, due outbox pattern usage
+            if (events.Any())
+            {
+                await unitOfWork.EventDispatcher.DispatchPostEventsAsync(events);
             }
 
             await unitOfWork.SaveChangesAsync();
             await transaction.CommitAsync();
-
-            if (eventDispatcher is not null && events.Any())
-            {
-                await  eventDispatcher.DispatchPostEventsAsync(events);
-            }
 
             return result;
         }

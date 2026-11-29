@@ -16,5 +16,5 @@ public class AuditableEntity : Entity
     public Guid? CreatedBy { get; set; }
     public Guid? UpdatedBy { get; set; }
     public string? ChangeSource { get; set; }
-    public bool Active { get; set; } = true;
+    public bool Active { get; init; } = true;
 }

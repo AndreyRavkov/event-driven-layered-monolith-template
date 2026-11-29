@@ -5,6 +5,7 @@ using AR.Core.Persistence.Repositories.Users;
 using AR.Infrastructure.Jwt;
 using AR.Infrastructure.Jwt.DTO;
 using AR.NetExt.Models.Exceptions;
+using JetBrains.Annotations;
 
 namespace AR.Core.AppServices.Account;
 
@@ -14,16 +15,17 @@ public interface IAccountAppService
     string RefreshToken(int userId, string userName);
 }
 
+[UsedImplicitly]
 internal sealed class AccountAppService : IAccountAppService
 {
-    private readonly IEventDispatcher _eventDispatcher;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IJwtTokenProvider _jwtTokenProvider;
     private readonly IUserRepository _userRepository;
 
-    public AccountAppService(IEventDispatcher eventDispatcher, IUnitOfWork unitOfWork, IJwtTokenProvider jwtTokenProvider, IUserRepository userRepository)
+    public AccountAppService(IUnitOfWork unitOfWork,
+                             IJwtTokenProvider jwtTokenProvider,
+                             IUserRepository userRepository)
     {
-        _eventDispatcher = eventDispatcher;
         _unitOfWork = unitOfWork;
         _jwtTokenProvider = jwtTokenProvider;
         _userRepository = userRepository;
@@ -38,7 +40,7 @@ internal sealed class AccountAppService : IAccountAppService
                 throw new UnAuthorizationExceptionExt("User name or password are not valid.");
             }
 
-            await _unitOfWork.AddEventAsync(new UserLoginEvent());
+            _unitOfWork.AddEvent(new UserLoginEvent());
 
             var token = _jwtTokenProvider.Create(new JwtTokenDtoModel
             {
@@ -46,7 +48,7 @@ internal sealed class AccountAppService : IAccountAppService
                 UserName = users[0].Name,
             });
             return token;
-        }, _eventDispatcher);
+        });
 
     public string RefreshToken(int userId, string userName)
     {

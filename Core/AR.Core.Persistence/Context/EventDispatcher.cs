@@ -1,9 +1,8 @@
-using AR.Core.EventHandlers;
 using AR.Core.Events;
 
-namespace AR.Core.AppServices.Infrastructure;
+namespace AR.Core.Persistence.Context;
 
-internal interface IEventDispatcher
+public interface IEventDispatcher
 {
     Task DispatchPreEventsAsync(IReadOnlyList<BaseDomainEvent> events, CancellationToken ct = default);
     Task DispatchPostEventsAsync(IReadOnlyList<BaseDomainEvent> events, CancellationToken ct = default);
@@ -19,7 +18,7 @@ internal sealed class EventDispatcher : IEventDispatcher
     {
         foreach (var @event in events)
         {
-            var eventHandler = _eventHandlers.FirstOrDefault(x => x.EventType == @event.Type) 
+            var eventHandler = _eventHandlers.FirstOrDefault(x => x.EventType == @event.Type)
                                ?? throw new NotSupportedException($"Event of type {@event.Type} not supported");
             await eventHandler.PreCommitHandlerAsync(@event, ct);
         }

@@ -1,4 +1,4 @@
-using AR.Core.Configurations;
+using AR.Core.DI;
 using AR.Shared.Extensions;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,7 +15,7 @@ public class ApiServicesDIModule
         services.AddValidatorsFromAssemblyContaining<ApiServicesDIModule>();
 
         // load services
-        services.AddServicesFromAssemblyExt(typeof(ApiServicesDIModule).Assembly, Postfix);
+        services.AddScopedServicesFromAssemblyExt(typeof(ApiServicesDIModule).Assembly, Postfix);
 
         // load custom DI
         // LoadCustomDiServices(services);
